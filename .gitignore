@@ -1,1 +1,62 @@
+# ==========================================
+# 1. ESPECÍFICO DE IA & AGENTES LOCALES
+# ==========================================
+# Archivos de configuración del orquestador (YAMLs locales con rutas absolutas)
+# Descomenta la siguiente línea si tu yaml tiene contraseñas o rutas privadas:
+# config.models.yaml
+# config.system.yaml
+
+
+# Archivos de entorno y claves API (OpenAI, Anthropic, etc. por si usas modelos híbridos)
 .env
+.env.local
+.env.*.local
+
+# Almacenamiento de bases de datos vectoriales locales (ChromaDB, FAISS, etc.)
+# Evita subir gigabytes de índices semánticos generados por tu embedding nomic
+.chroma/
+storage/
+vector_db/
+*.db
+*.sqlite
+
+# Logs de ejecución de los agentes (Aider, CrewAI, AutoGPT, LangChain)
+.aider*
+*.log
+agent_workspace/tmp/
+
+# Cache de Hugging Face u Ollama si descargas modelos directamente en la carpeta
+.cache/
+models/
+*.gguf
+*.bin
+
+# ==========================================
+# 2. ESPECÍFICO DE ARCH LINUX / ENTORNO
+# ==========================================
+# Python (Entornos virtuales para frameworks de agentes como CrewAI/LangChain)
+.agent/
+agent/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Extensiones de editores (Continue, VS Code, Cursor)
+.continue/
+.cursor/
+.vscode/
+.idea/
+
+# Archivos del sistema y de las Shells (bash/zsh/fish)
+.DS_Store
+.directory
+.fish_history
+.bash_history
+.zsh_history
+
+# ==========================================
+# 3. REGLA DE SEGURIDAD (EXCEPCIÓN)
+# ==========================================
+# Permite subir la configuración base de tus agentes, pero NO los datos privados
+!config.yaml
