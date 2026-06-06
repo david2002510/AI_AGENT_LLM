@@ -62,7 +62,7 @@ class OllamaClient:
         messages: list[dict],
         model_key: str = "general",
         stream: bool = False,
-    ) -> str | Generator:
+    ) -> dict | Generator:
         """
         Llama al endpoint /api/chat de Ollama.
         
@@ -101,8 +101,7 @@ class OllamaClient:
                 return self._stream_response(response)
             
             result = response.json()
-            content = result["message"]["content"]
-            
+
             # Log de tokens usados (útil para monitorear costo de recursos)
             if "eval_count" in result:
                 logger.debug(
@@ -110,7 +109,8 @@ class OllamaClient:
                     f"generated={result.get('eval_count', 0)}"
                 )
             
-            return content
+            # Devolver el objeto completo para que el agente pueda inspeccionar tool_calls
+            return result
             
         except httpx.ConnectError:
             raise ConnectionError(
@@ -149,4 +149,5 @@ class OllamaClient:
         return response.json()["embedding"]
 
     def close(self):
+        self.client.close()
         self.client.close()
