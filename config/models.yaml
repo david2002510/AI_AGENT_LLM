@@ -1,0 +1,25 @@
+# Cada modelo tiene un rol. La clave es NO cargar todo a la vez.
+# Ollama hace lazy loading: solo carga el modelo cuando se necesita
+# y lo descarga de VRAM después de un timeout configurable.
+
+models:
+  general:
+    name: "gemma4:e4b"
+    context_window: 8192
+    temperature: 0.7
+    # num_gpu: -1 significa "usa todas las GPU layers posibles"
+    num_gpu: -1
+    num_thread: 4          # Threads de CPU para capas que no caben en GPU
+    keep_alive: "5m"       # Cuánto tiempo mantener en VRAM tras último uso
+
+  coder:
+    name: "qwen2.5-coder:7b-q4_K_M"
+    context_window: 4096
+    temperature: 0.2       # Más bajo = más determinista (mejor para código)
+    num_gpu: -1
+    num_thread: 4
+    keep_alive: "3m"
+
+  embeddings:
+    name: "nomic-embed-text-v2-moe"
+    keep_alive: "-1"      # Embeddings se usan frecuentemente, mantenlo cargado

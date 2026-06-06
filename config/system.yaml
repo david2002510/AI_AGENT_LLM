@@ -1,0 +1,21 @@
+# Configuración global del sistema
+
+system:
+  log_level: "INFO"
+  log_file: "logs/assistant.log"
+
+ollama:
+  base_url: "http://localhost:11434"
+  timeout: 120             # segundos antes de timeout en respuesta
+
+memory:
+  # ChromaDB local para memoria persistente entre sesiones
+  backend: "chromadb"
+  path: "./data/memory"
+  collection_name: "assistant_memory"
+  max_results: 5           # Cuántos recuerdos recuperar por consulta
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: false

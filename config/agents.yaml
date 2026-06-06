@@ -1,0 +1,51 @@
+# Cada agente tiene su personalidad, herramientas y modelo asignado
+
+agents:
+  orchestrator:
+    model: general
+    max_iterations: 10     # Evita loops infinitos
+    description: "Router central que decide qué agente usar"
+
+  code_agent:
+    model: coder
+    description: "Especialista en escribir, revisar y debuggear código"
+    capabilities:
+      - write_code
+      - review_code
+      - explain_code
+      - run_code
+
+  web_agent:
+    model: general
+    description: "Busca y sintetiza información de internet"
+    capabilities:
+      - web_search
+      - fetch_url
+      - summarize
+
+  file_agent:
+    model: general
+    description: "Lee, escribe y manipula archivos locales"
+    capabilities:
+      - read_file
+      - write_file
+      - list_directory
+      - search_in_files
+
+  system_agent:
+    model: general
+    description: "Ejecuta comandos del sistema y automatiza tareas"
+    capabilities:
+      - run_shell
+      - manage_processes
+      - system_info
+    # IMPORTANTE: whitelist de comandos permitidos por seguridad
+    allowed_commands:
+      - "ls"
+      - "pwd"
+      - "ps"
+      - "df"
+      - "free"
+      - "uname"
+      - "systemctl status"
+      - "pacman -Q"
