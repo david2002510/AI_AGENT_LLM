@@ -1,7 +1,7 @@
 import logging
 from duckduckgo_search import DDGS
 from src.agents.base_agent import BaseAgent
-from src.core.llm_client import OllamaClient
+from src.core.llm_client import LLMClient
 from src.core.memory import AssistantMemory
 
 logger = logging.getLogger(__name__)
@@ -12,14 +12,23 @@ class WebAgent(BaseAgent):
     Diseñado para encajar estrictamente con la estructura de BaseAgent.
     """
 
-    def __init__(self, llm_client: OllamaClient, memory: AssistantMemory):
+    def __init__(self, llm_client: LLMClient, memory: AssistantMemory):
         super().__init__(
             agent_name="web_agent",
             llm_client=llm_client,
             memory=memory
         )
         
-        # Definición de la herramienta compatible con la API de Ollama/OpenAI
+        # Cargar el prompt de sistema específico para la web
+        try:
+            with open("prompts/web_agent.txt", "r") as f:
+                self.system_prompt = f.read()
+        except FileNotFoundError:
+            self.system_prompt = "Eres un agente web estándar. Responde concisamente y usa las herramientas cuando sea necesario."
+            logger.warning("Prompt de sistema para WebAgent no encontrado. Usando prompt por defecto.")
+
+
+        # Definición de la herramienta compatible con la API de Ollama
         self.search_tool = {
             'type': 'function',
             'function': {
@@ -62,14 +71,20 @@ class WebAgent(BaseAgent):
         context = context or {}
         history = context.get("conversation_history", None)
 
-        try:
-            # 1. Construir la estructura inicial usando la lógica de la clase base
-            messages = self._build_messages(
-                user_input=task,
-                conversation_history=history,
-                inject_memories=True
-            )
+        # 1. Construir el historial inicial incluyendo el nuevo prompt de sistema
+        messages = []
+        # Añadir el prompt de sistema al inicio si no hay historial previo
+        if not history:
+            messages.append({"role": "system", "content": self.system_prompt})
 
+        # Añadir la conversación pasada
+        if history:
+            messages.extend(history)
+
+        # Añadir el input actual del usuario
+        messages.append({"role": "user", "content": task})
+
+        try:
             # 2. Primera llamada al cliente LLM pasando la definición de la herramienta
             response = self.llm.chat(
                 model=self.model_key,

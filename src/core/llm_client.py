@@ -10,16 +10,14 @@ Por qué un cliente centralizado:
 
 import json
 import logging
-from typing import Generator
+from typing import Generator, Dict, Any
 import httpx
 import yaml
 from pathlib import Path
 
-
 logger = logging.getLogger(__name__)
 
-
-class OllamaClient:
+class LLMClient:
     """
     Wrapper sobre la API REST de Ollama.
     
@@ -36,7 +34,8 @@ class OllamaClient:
         self.timeout = config["ollama"]["timeout"]
         
         # httpx es como requests pero con soporte async nativo
-        self.client = httpx.Client(timeout=self.timeout)
+
+        self.client = httpx.AsyncClient(timeout=self.timeout)
         
         # Cargamos config de modelos
         models_config = yaml.safe_load(
@@ -57,7 +56,7 @@ class OllamaClient:
             "num_ctx": model_cfg.get("context_window", 4096),
         }
 
-    def chat(
+    async def chat(
         self,
         messages: list[dict],
         model_key: str = "general",
@@ -91,7 +90,7 @@ class OllamaClient:
         logger.info(f"LLM call → model={model_name}, messages={len(messages)}")
         
         try:
-            response = self.client.post(
+            response = await self.client.post(
                 f"{self.base_url}/api/chat",
                 json=payload,
             )
@@ -130,7 +129,6 @@ class OllamaClient:
                 chunk = json.loads(line)
                 if not chunk.get("done"):
                     yield chunk["message"]["content"]
-
     def embed(self, text: str) -> list[float]:
         """
         Genera embeddings usando nomic-embed-text.
@@ -148,6 +146,7 @@ class OllamaClient:
         response.raise_for_status()
         return response.json()["embedding"]
 
-    def close(self):
-        self.client.close()
-        self.client.close()
+    async def close(self):
+        await self.client.aclose()
+
+

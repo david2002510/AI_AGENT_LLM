@@ -4,7 +4,7 @@ from base_agent import BaseAgent
 import json
 from typing import List, Dict
 
-class SummarizerAgent(BaseAgent):
+class ReportWriter(BaseAgent):
     """
     Agente encargado de la síntesis de información.
     Recibe resultados de múltiples fuentes (Web, Planificación, etc.) y los condensa

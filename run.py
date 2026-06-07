@@ -90,14 +90,15 @@ def main():
     setup_logging()
 
     # --- Adaptación a Gradio ---
-    print("\n🤖 Local AI Assistant — Multi-Agent System (Gradio UI)")
+    print("\n🤖 Local AI Assistant — Multi-Agent System")
     print("=" * 50)
-    print("Inicializando Gradio UI...")
+    print("Inicializando UI...")
 
     # Definir la interfaz de Gradio
     # Usamos 'ChatInterface' que maneja el estado del historial automáticamente
     # Nota: Aunque el 'ChatInterface' se usa, debemos pasar nuestra lógica de 'backend' personalizada
     # que maneja el contexto avanzado (como los metadatos de los agentes).
+    
 
     # Para usar nuestra función custom chat_interface, usaremos gr.Blocks para mayor control.
     with gr.Blocks() as demo:
